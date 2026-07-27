@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Will you go on a date with me?</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #ffd9ec 0%, #f6c6ff 50%, #d9c6ff 100%);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .card {
+    background: #ffffff;
+    border-radius: 24px;
+    padding: 40px 30px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(180, 80, 140, 0.25);
+    max-width: 420px;
+    width: 90%;
+    position: relative;
+    z-index: 2;
+    overflow: hidden;
+  }
+
+  .avatar-box {
+    width: 130px;
+    height: 130px;
+    border-radius: 20px;
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+    background: linear-gradient(135deg, #ffc2de 0%, #d9b8ff 100%);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+  }
+
+  h1 {
+    font-size: 1.6rem;
+    color: #8a1f4b;
+    margin: 0 0 30px;
+    line-height: 1.4;
+  }
+
+  .btn-row {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    height: 60px;
+  }
+
+  button {
+    border: none;
+    border-radius: 30px;
+    padding: 14px 32px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+  }
+
+  #yesBtn {
+    background: #ff6f9c;
+    color: white;
+    box-shadow: 0 6px 14px rgba(255,111,156,0.4);
+  }
+  #yesBtn:hover { transform: scale(1.08); }
+
+  #noBtn {
+    background: #b088f9;
+    color: white;
+    box-shadow: 0 6px 14px rgba(176,136,249,0.4);
+    transition: top 0.35s ease, left 0.35s ease, transform 0.15s ease;
+  }
+
+  .yay {
+    display: none;
+    font-size: 1.4rem;
+    color: #8a1f4b;
+    margin-top: 20px;
+    font-weight: bold;
+  }
+
+  .hearts {
+    position: absolute;
+    font-size: 1.5rem;
+    animation: floatUp 3s ease-in forwards;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  @keyframes floatUp {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    100% { transform: translateY(-300px) scale(1.5); opacity: 0; }
+  }
+
+  /* --- Screen 2: "wait you actually said yes" --- */
+  #screen1 { transition: opacity 0.2s ease; }
+  #screen2 {
+    display: none;
+  }
+  .icon-box {
+    width: 110px;
+    height: 110px;
+    background: #e8432f;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    font-size: 3rem;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+  }
+  #screen2 h1 {
+    margin-bottom: 10px;
+  }
+  .subtext {
+    color: #7a2447;
+    font-size: 1rem;
+    margin-bottom: 28px;
+  }
+  #okayBtn {
+    background: #d6318f;
+    color: white;
+    box-shadow: 0 6px 14px rgba(214,49,143,0.4);
+  }
+  #okayBtn:hover { transform: scale(1.05); }
+
+  /* --- Screen 3: date & time picker --- */
+  #screen3 { display: none; }
+  .calendar-icon {
+    font-size: 3rem;
+    margin-bottom: 10px;
+  }
+  #screen3 h1 { margin-bottom: 25px; }
+  .field-group {
+    text-align: left;
+    margin-bottom: 20px;
+  }
+  .field-group label {
+    display: block;
+    color: #7a2447;
+    font-weight: 600;
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+  }
+  .field-group input,
+  .field-group select {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 14px;
+    border: 2px solid #f3c6e0;
+    font-size: 1rem;
+    color: #5c1a3a;
+    background: #fff8fc;
+    outline: none;
+  }
+  .field-group input:focus,
+  .field-group select:focus {
+    border-color: #d6318f;
+  }
+  #setDateBtn {
+    background: #d6318f;
+    color: white;
+    width: 100%;
+    padding: 16px;
+    margin-top: 10px;
+    box-shadow: 0 6px 14px rgba(214,49,143,0.45);
+  }
+  #setDateBtn:hover { transform: scale(1.03); }
+
+  .yay2 {
+    display: none;
+    font-size: 1.3rem;
+    color: #8a1f4b;
+    font-weight: bold;
+    line-height: 1.6;
+  }
+
+  /* --- Screen 4: food vibe picker --- */
+  #screen4 { display: none; }
+  #screen4 h1 { margin-bottom: 4px; }
+  .vibe-subtitle {
+    color: #7a2447;
+    opacity: 0.75;
+    margin: 0 0 22px;
+    font-size: 0.95rem;
+  }
+  .food-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .food-option {
+    background: #f8f1f6;
+    border: 2px solid transparent;
+    border-radius: 16px;
+    padding: 18px 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .food-option:hover {
+    background: #fdeef5;
+  }
+  .food-option.selected {
+    border-color: #d6318f;
+    background: #fde5f1;
+    transform: scale(1.04);
+  }
+  .food-option .emoji {
+    font-size: 2rem;
+    display: block;
+    margin-bottom: 8px;
+  }
+  .food-option .label {
+    color: #5c1a3a;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  #confirmFoodBtn {
+    display: none;
+    background: #d6318f;
+    color: white;
+    width: 100%;
+    padding: 16px;
+    box-shadow: 0 6px 14px rgba(214,49,143,0.45);
+  }
+  #confirmFoodBtn:hover { transform: scale(1.03); }
+
+  /* --- Screen 5: final closing message --- */
+  #screen5 { display: none; }
+  #screen5 h1 {
+    font-size: 1.45rem;
+    margin-bottom: 14px;
+  }
+  .ps-text {
+    color: #7a2447;
+    font-style: italic;
+    font-size: 0.85rem;
+    opacity: 0.8;
+    margin: 0 0 18px;
+    line-height: 1.4;
+  }
+  .mini-hearts {
+    font-size: 1.1rem;
+    color: #e0729a;
+    margin-bottom: 26px;
+    letter-spacing: 6px;
+  }
+  #acceptBtn {
+    background: #c2126e;
+    color: white;
+    width: 100%;
+    padding: 16px;
+    box-shadow: 0 6px 14px rgba(194,18,110,0.45);
+  }
+  #acceptBtn:hover { transform: scale(1.03); }
+  .final-msg {
+    display: none;
+    font-size: 1.2rem;
+    color: #8a1f4b;
+    font-weight: bold;
+    margin-top: 10px;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div id="screen1">
+    <div class="avatar-box">🐶</div>
+    <h1>🌸 Will you go on a date with me? 🌸</h1>
+    <div class="btn-row" id="btnRow">
+      <button id="yesBtn" onclick="sayYes()">YES ♥</button>
+      <button id="noBtn">no 🐾</button>
+    </div>
+  </div>
+
+  <div id="screen2">
+    <div class="icon-box">🧽</div>
+    <h1>WAIT YOU ACTUALLY<br>SAID YES?? 😭</h1>
+    <p class="subtext">I was so ready for you to say no 😅</p>
+    <button id="okayBtn" onclick="goToScreen3()">✋ okay okay! →</button>
+  </div>
+
+  <div id="screen3">
+    <div class="calendar-icon">📅🐾</div>
+    <h1>So... when are you free?</h1>
+    <div class="field-group">
+      <label>Pick a Day 🗓️</label>
+      <input type="date" id="dateInput">
+    </div>
+    <div class="field-group">
+      <label>What Time? 🕐</label>
+      <select id="timeInput">
+        <option value="">Select a time...</option>
+        <option value="morning">Morning (9 AM - 12 PM)</option>
+        <option value="afternoon">Afternoon (12 PM - 4 PM)</option>
+        <option value="evening">Evening (4 PM - 7 PM)</option>
+        <option value="night">Night (7 PM onwards)</option>
+      </select>
+    </div>
+    <button id="setDateBtn" onclick="setTheDate()">set the date! ♥</button>
+  </div>
+
+  <div id="screen4">
+    <h1>What are we feeling? 🍽️✨</h1>
+    <p class="vibe-subtitle">pick your vibe</p>
+    <div class="food-grid">
+      <div class="food-option" data-food="Pizza" data-emoji="🍕">
+        <span class="emoji">🍕</span><span class="label">Pizza</span>
+      </div>
+      <div class="food-option" data-food="Sushi" data-emoji="🍣">
+        <span class="emoji">🍣</span><span class="label">Sushi</span>
+      </div>
+      <div class="food-option" data-food="Burgers" data-emoji="🍔">
+        <span class="emoji">🍔</span><span class="label">Burgers</span>
+      </div>
+      <div class="food-option" data-food="Pasta" data-emoji="🍝">
+        <span class="emoji">🍝</span><span class="label">Pasta</span>
+      </div>
+      <div class="food-option" data-food="Tacos" data-emoji="🌮">
+        <span class="emoji">🌮</span><span class="label">Tacos</span>
+      </div>
+      <div class="food-option" data-food="Ramen" data-emoji="🍜">
+        <span class="emoji">🍜</span><span class="label">Ramen</span>
+      </div>
+    </div>
+    <button id="confirmFoodBtn" onclick="confirmFood()">let's eat! ♥</button>
+  </div>
+
+  <div id="screen5">
+    <h1 id="finalMsg">glad you didn't say no. be ready by 6, I'm coming to get you 🚗</h1>
+    <p class="ps-text">P.S. normal people text. I made a website on Replit, during lunch, for you. no big deal.</p>
+    <div class="mini-hearts">♥ ♥ ♥ ♥ ♥</div>
+    <button id="acceptBtn" onclick="finalAccept()">ok I accept 💝</button>
+    <div class="final-msg" id="finalThanks">See you then! 💕</div>
+  </div>
+
+  <div class="yay" id="yay">Yay! 🎉 Can't wait! 💕</div>
+  <div class="yay2" id="yay2"></div>
+</div>
+
+<script>
+  const noBtn = document.getElementById('noBtn');
+  const yesBtn = document.getElementById('yesBtn');
+  const btnRow = document.getElementById('btnRow');
+  const card = document.querySelector('.card');
+
+  function moveNoButton() {
+    const cardRect = card.getBoundingClientRect();
+    const btnW = noBtn.offsetWidth;
+    const btnH = noBtn.offsetHeight;
+    const margin = 16; // keeps it fully inside the card frame
+
+    const maxX = cardRect.width - btnW - margin;
+    const maxY = cardRect.height - btnH - margin;
+
+    // yes button's box relative to the card, with a safety buffer around it
+    const yesRectAbs = yesBtn.getBoundingClientRect();
+    const buffer = 28;
+    const yesBox = {
+      left: yesRectAbs.left - cardRect.left - buffer,
+      top: yesRectAbs.top - cardRect.top - buffer,
+      right: yesRectAbs.right - cardRect.left + buffer,
+      bottom: yesRectAbs.bottom - cardRect.top + buffer
+    };
+
+    let newX, newY, tries = 0;
+    do {
+      newX = margin + Math.random() * Math.max(0, maxX - margin);
+      newY = margin + Math.random() * Math.max(0, maxY - margin);
+      tries++;
+    } while (
+      tries < 30 &&
+      newX < yesBox.right && newX + btnW > yesBox.left &&
+      newY < yesBox.bottom && newY + btnH > yesBox.top
+    );
+
+    noBtn.style.position = 'absolute';
+    noBtn.style.left = newX + 'px';
+    noBtn.style.top = newY + 'px';
+  }
+
+  // desktop: dodge on hover
+  noBtn.addEventListener('mouseenter', moveNoButton);
+  // mobile/touch: dodge on touchstart before click registers
+  noBtn.addEventListener('touchstart', function(e) {
+    e.preventDefault();
+    moveNoButton();
+  }, { passive: false });
+  // extra safety: also dodge on click in case it gets clicked
+  noBtn.addEventListener('click', function(e) {
+    e.preventDefault();
+    moveNoButton();
+  });
+
+  function sayYes() {
+    document.getElementById('screen1').style.display = 'none';
+    document.getElementById('screen2').style.display = 'block';
+  }
+
+  function goToScreen3() {
+    document.getElementById('screen2').style.display = 'none';
+    document.getElementById('screen3').style.display = 'block';
+  }
+
+  let selectedDateLabel = '';
+  let selectedTimeLabel = '';
+  let selectedFood = '';
+  let selectedFoodEmoji = '';
+
+  const timeLabels = {
+    morning: 'Morning (9 AM - 12 PM)',
+    afternoon: 'Afternoon (12 PM - 4 PM)',
+    evening: 'Evening (4 PM - 7 PM)',
+    night: 'Night (7 PM onwards)'
+  };
+
+  function setTheDate() {
+    const dateVal = document.getElementById('dateInput').value;
+    const timeVal = document.getElementById('timeInput').value;
+
+    if (!dateVal || !timeVal) {
+      alert('Pick a day and time pehle! 🥹');
+      return;
+    }
+
+    selectedDateLabel = new Date(dateVal).toLocaleDateString('en-US', {
+      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+    });
+    selectedTimeLabel = timeLabels[timeVal];
+
+    document.getElementById('screen3').style.display = 'none';
+    document.getElementById('screen4').style.display = 'block';
+  }
+
+  document.querySelectorAll('.food-option').forEach(opt => {
+    opt.addEventListener('click', () => {
+      document.querySelectorAll('.food-option').forEach(o => o.classList.remove('selected'));
+      opt.classList.add('selected');
+      selectedFood = opt.dataset.food;
+      selectedFoodEmoji = opt.dataset.emoji;
+      document.getElementById('confirmFoodBtn').style.display = 'block';
+    });
+  });
+
+  // prevent picking a date before today
+  const dateInputEl = document.getElementById('dateInput');
+  const todayStr = new Date().toLocaleDateString('en-CA'); // yyyy-mm-dd
+  dateInputEl.min = todayStr;
+
+  function confirmFood() {
+    document.getElementById('screen4').style.display = 'none';
+    document.getElementById('screen5').style.display = 'block';
+    document.getElementById('finalMsg').innerHTML =
+      `glad you didn't say no. be ready ${selectedTimeLabel ? 'in the ' + selectedTimeLabel.split(' ')[0].toLowerCase() : 'by 6'}, I'm coming to get you 🚗`;
+  }
+
+  function finalAccept() {
+    document.getElementById('acceptBtn').style.display = 'none';
+    document.getElementById('finalThanks').style.display = 'block';
+    for (let i = 0; i < 14; i++) {
+      setTimeout(() => spawnHeart(), i * 100);
+    }
+  }
+
+  function spawnHeart() {
+    const heart = document.createElement('div');
+    heart.className = 'hearts';
+    heart.innerText = ['💖','💕','🌸','✨'][Math.floor(Math.random()*4)];
+    heart.style.left = Math.random() * 100 + '%';
+    heart.style.bottom = '10%';
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 3000);
+  }
+</script>
+
+</body>
+</html>
